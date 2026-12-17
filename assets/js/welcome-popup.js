@@ -324,7 +324,31 @@
         submitBtn.innerHTML = 'SAVING... <i class="bi bi-hourglass-split" aria-hidden="true"></i>';
       }
 
+      function saveToStaticFallbackStorage() {
+        try {
+          var key = 'ghcsa_static_sport_registrations';
+          var raw = window.localStorage.getItem(key);
+          var list = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(list)) list = [];
+          list.unshift({
+            id: list.length + 1,
+            full_name: payload.fullName,
+            age: payload.age,
+            phone: payload.mobile,
+            email: payload.email,
+            sport_category: payload.sportCategory,
+            submitted_at: payload.submittedAt
+          });
+          window.localStorage.setItem(key, JSON.stringify(list));
+        } catch (e) {
+          // Ignore storage quota or private-mode errors
+        }
+      }
+
       function showConfirmationPanel(savedToServer) {
+        if (!savedToServer) {
+          saveToStaticFallbackStorage();
+        }
         // Dispatch custom event for analytics or future hooks
         document.dispatchEvent(
           new CustomEvent('ghcsa:welcomeEnquirySubmitted', {

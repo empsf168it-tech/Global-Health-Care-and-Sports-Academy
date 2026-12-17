@@ -692,12 +692,39 @@
       postData.append('email', leadSubmissionPayload.email);
       postData.append('phone', leadSubmissionPayload.phone);
 
+      function saveLeadToStaticFallback() {
+        try {
+          var key = 'ghcsa_static_form_leads';
+          var raw = window.localStorage.getItem(key);
+          var list = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(list)) list = [];
+          list.unshift({
+            id: list.length + 1,
+            full_name: leadSubmissionPayload.fullName,
+            email: leadSubmissionPayload.email,
+            phone: leadSubmissionPayload.phone,
+            submitted_at: leadSubmissionPayload.submittedAt
+          });
+          window.localStorage.setItem(key, JSON.stringify(list));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
       fetch('submit_membership.php', {
         method: 'POST',
         body: postData
-      }).catch(function () {
-        // Ignore gracefully when hosted on static servers without PHP (e.g. GitHub Pages)
-      });
+      })
+        .then(function (resp) {
+          return resp.text().then(function (txt) {
+            if (!resp.ok || txt.trim().toLowerCase() !== 'success') {
+              saveLeadToStaticFallback();
+            }
+          });
+        })
+        .catch(function () {
+          saveLeadToStaticFallback();
+        });
 
       // Trigger exact selected PDF download immediately
       triggerPdfDownload(selectedPdf.url, selectedPdf.filename);
