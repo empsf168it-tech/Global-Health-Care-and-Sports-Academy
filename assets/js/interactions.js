@@ -695,6 +695,8 @@
       fetch('submit_membership.php', {
         method: 'POST',
         body: postData
+      }).catch(function () {
+        // Ignore gracefully when hosted on static servers without PHP (e.g. GitHub Pages)
       });
 
       // Trigger exact selected PDF download immediately

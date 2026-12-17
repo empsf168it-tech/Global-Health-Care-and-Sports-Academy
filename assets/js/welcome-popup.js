@@ -15,6 +15,8 @@
     var submitBtn = document.getElementById('ghcsaWelcomeSubmitBtn');
     var submitErrorEl = document.getElementById('ghcsaWelcomeSubmitError');
     var successPanel = document.getElementById('ghcsaWelcomeSuccess');
+    var successTitleEl = successPanel ? successPanel.querySelector('.ghcsa-welcome-success-title') : null;
+    var successTextEl = successPanel ? successPanel.querySelector('.ghcsa-welcome-success-text') : null;
     var summaryContainer = document.getElementById('ghcsaWelcomeSummary');
     var mailtoLink = document.getElementById('ghcsaWelcomeMailto');
     var copyBtn = document.getElementById('ghcsaWelcomeCopyBtn');
@@ -322,6 +324,80 @@
         submitBtn.innerHTML = 'SAVING... <i class="bi bi-hourglass-split" aria-hidden="true"></i>';
       }
 
+      function showConfirmationPanel(savedToServer) {
+        // Dispatch custom event for analytics or future hooks
+        document.dispatchEvent(
+          new CustomEvent('ghcsa:welcomeEnquirySubmitted', {
+            detail: Object.assign({ savedToServer: savedToServer }, payload)
+          })
+        );
+
+        if (successTitleEl) {
+          successTitleEl.textContent = savedToServer
+            ? 'Registration Saved Successfully'
+            : 'Details Validated (Static Preview)';
+        }
+        if (successTextEl) {
+          successTextEl.innerHTML = savedToServer
+            ? 'Thank you for registering your sporting interest! Your details have been successfully saved to our academy database, and our team will reach out to you soon. You can also copy your summary below.'
+            : 'Your sporting interest details are validated below. Because this static host does not run PHP/MySQL, your submission was not saved to a database—please copy your details below and share them via <strong>globalhcsa@gmail.com</strong> or call <strong>98410 25254</strong>.';
+        }
+
+        if (summaryContainer) {
+          summaryContainer.innerHTML =
+            '<div class="ghcsa-welcome-summary-row">' +
+              '<span class="ghcsa-welcome-summary-label">Full Name</span>' +
+              '<span class="ghcsa-welcome-summary-value">' + escapeHtml(payload.fullName) + '</span>' +
+            '</div>' +
+            '<div class="ghcsa-welcome-summary-row">' +
+              '<span class="ghcsa-welcome-summary-label">Age</span>' +
+              '<span class="ghcsa-welcome-summary-value">' + escapeHtml(payload.age) + '</span>' +
+            '</div>' +
+            '<div class="ghcsa-welcome-summary-row">' +
+              '<span class="ghcsa-welcome-summary-label">Mobile Number</span>' +
+              '<span class="ghcsa-welcome-summary-value">' + escapeHtml(payload.mobile) + '</span>' +
+            '</div>' +
+            '<div class="ghcsa-welcome-summary-row">' +
+              '<span class="ghcsa-welcome-summary-label">Email Address</span>' +
+              '<span class="ghcsa-welcome-summary-value">' + escapeHtml(payload.email) + '</span>' +
+            '</div>' +
+            '<div class="ghcsa-welcome-summary-row">' +
+              '<span class="ghcsa-welcome-summary-label">Sport Category</span>' +
+              '<span class="ghcsa-welcome-summary-value">' + escapeHtml(payload.sportCategory) + '</span>' +
+            '</div>';
+        }
+
+        lastSubmittedPlainText =
+          'Sports Interest Registration - Global Health Care & Sports Academy\n' +
+          'Full Name: ' + payload.fullName + '\n' +
+          'Age: ' + payload.age + '\n' +
+          'Mobile Number: ' + payload.mobile + '\n' +
+          'Email Address: ' + payload.email + '\n' +
+          'Sport Category: ' + payload.sportCategory;
+
+        if (mailtoLink) {
+          var subject = encodeURIComponent(
+            'Sports Interest Enquiry (' + payload.sportCategory + ') – Global Health Care & Sports Academy'
+          );
+          var body = encodeURIComponent(
+            'Dear Global Health Care & Sports Academy Team,\n\n' +
+            'I would like to register my interest in joining the academy. Here are my details:\n\n' +
+            'Full Name: ' + payload.fullName + '\n' +
+            'Age: ' + payload.age + '\n' +
+            'Mobile Number: ' + payload.mobile + '\n' +
+            'Email Address: ' + payload.email + '\n' +
+            'Sport Category: ' + payload.sportCategory + '\n\n' +
+            'Warm regards,\n' + payload.fullName
+          );
+          mailtoLink.setAttribute('href', 'mailto:globalhcsa@gmail.com?subject=' + subject + '&body=' + body);
+        }
+
+        form.style.display = 'none';
+        if (successPanel) {
+          successPanel.classList.add('is-visible');
+        }
+      }
+
       fetch('submit_sport_interest.php', {
         method: 'POST',
         headers: {
@@ -330,77 +406,46 @@
         body: postData.toString()
       })
         .then(function (response) {
-          return response.json().then(function (data) {
-            return { ok: response.ok, data: data };
+          var contentType = (response.headers.get('content-type') || '').toLowerCase();
+          return response.text().then(function (rawText) {
+            var trimmed = (rawText || '').trim();
+            var parsed = null;
+            if (trimmed && (contentType.indexOf('application/json') !== -1 || trimmed.charAt(0) === '{')) {
+              try {
+                parsed = JSON.parse(trimmed);
+              } catch (e) {
+                parsed = null;
+              }
+            }
+            return {
+              ok: response.ok,
+              status: response.status,
+              data: parsed
+            };
           });
         })
         .then(function (result) {
-          if (!result.ok || !result.data || result.data.status !== 'success') {
+          // Non-JSON response (e.g. GitHub Pages 405 HTML page or raw PHP source when PHP is unavailable)
+          if (!result.data) {
+            showConfirmationPanel(false);
+            return;
+          }
+
+          if (!result.ok || result.data.status !== 'success') {
             var errMsg =
-              (result.data && result.data.message) ||
+              result.data.message ||
               'Unable to save your registration right now. Please try again.';
             throw new Error(errMsg);
           }
 
-          // Dispatch custom event for analytics or future hooks
-          document.dispatchEvent(
-            new CustomEvent('ghcsa:welcomeEnquirySubmitted', { detail: payload })
-          );
-
-          if (summaryContainer) {
-            summaryContainer.innerHTML =
-              '<div class="ghcsa-welcome-summary-row">' +
-                '<span class="ghcsa-welcome-summary-label">Full Name</span>' +
-                '<span class="ghcsa-welcome-summary-value">' + escapeHtml(payload.fullName) + '</span>' +
-              '</div>' +
-              '<div class="ghcsa-welcome-summary-row">' +
-                '<span class="ghcsa-welcome-summary-label">Age</span>' +
-                '<span class="ghcsa-welcome-summary-value">' + escapeHtml(payload.age) + '</span>' +
-              '</div>' +
-              '<div class="ghcsa-welcome-summary-row">' +
-                '<span class="ghcsa-welcome-summary-label">Mobile Number</span>' +
-                '<span class="ghcsa-welcome-summary-value">' + escapeHtml(payload.mobile) + '</span>' +
-              '</div>' +
-              '<div class="ghcsa-welcome-summary-row">' +
-                '<span class="ghcsa-welcome-summary-label">Email Address</span>' +
-                '<span class="ghcsa-welcome-summary-value">' + escapeHtml(payload.email) + '</span>' +
-              '</div>' +
-              '<div class="ghcsa-welcome-summary-row">' +
-                '<span class="ghcsa-welcome-summary-label">Sport Category</span>' +
-                '<span class="ghcsa-welcome-summary-value">' + escapeHtml(payload.sportCategory) + '</span>' +
-              '</div>';
-          }
-
-          lastSubmittedPlainText =
-            'Sports Interest Registration - Global Health Care & Sports Academy\n' +
-            'Full Name: ' + payload.fullName + '\n' +
-            'Age: ' + payload.age + '\n' +
-            'Mobile Number: ' + payload.mobile + '\n' +
-            'Email Address: ' + payload.email + '\n' +
-            'Sport Category: ' + payload.sportCategory;
-
-          if (mailtoLink) {
-            var subject = encodeURIComponent(
-              'Sports Interest Enquiry (' + payload.sportCategory + ') – Global Health Care & Sports Academy'
-            );
-            var body = encodeURIComponent(
-              'Dear Global Health Care & Sports Academy Team,\n\n' +
-              'I have registered my interest in joining the academy. Here are my details:\n\n' +
-              'Full Name: ' + payload.fullName + '\n' +
-              'Mobile Number: ' + payload.mobile + '\n' +
-              'Email Address: ' + payload.email + '\n' +
-              'Sport Category: ' + payload.sportCategory + '\n\n' +
-              'Warm regards,\n' + payload.fullName
-            );
-            mailtoLink.setAttribute('href', 'mailto:globalhcsa@gmail.com?subject=' + subject + '&body=' + body);
-          }
-
-          form.style.display = 'none';
-          if (successPanel) {
-            successPanel.classList.add('is-visible');
-          }
+          showConfirmationPanel(true);
         })
         .catch(function (error) {
+          // Network/offline error where PHP endpoint cannot be reached
+          if (error && error.name === 'TypeError') {
+            showConfirmationPanel(false);
+            return;
+          }
           if (submitErrorEl) {
             submitErrorEl.textContent =
               error && error.message
