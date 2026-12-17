@@ -25,6 +25,9 @@
         </a>
         <div class="header-actions">
           <a href="index.html" class="btn-academy btn-outline-light-academy btn-sm-academy">Back to Website</a>
+          <button type="button" id="adminRefreshBtn" class="btn-academy btn-outline-light-academy btn-sm-academy d-none">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Refresh
+          </button>
           <button type="button" id="adminLogoutBtn" class="btn-academy btn-gold btn-sm-academy d-none">Logout</button>
         </div>
       </div>
@@ -39,15 +42,19 @@
         <div class="text-center mb-4">
           <span class="eyebrow eyebrow-gold mb-2">Restricted Area</span>
           <h2 class="h3 text-white mb-1">ADMIN LOGIN</h2>
-          <p class="small mb-0">Enter admin password to view downloaded form leads and sporting interest registrations.</p>
+          <p class="small mb-0">Sign in with your Supabase Admin account to view downloaded form leads and sporting interest registrations.</p>
         </div>
 
         <div id="adminLoginError" class="alert alert-danger py-2 small text-center d-none" role="alert"></div>
 
         <form id="adminLoginForm" novalidate>
+          <div class="mb-3">
+            <label for="adminEmail" class="form-label form-label-academy text-white">Admin Email</label>
+            <input type="email" id="adminEmail" name="email" class="form-control-academy" placeholder="Enter admin email" autocomplete="username" required autofocus>
+          </div>
           <div class="mb-4">
             <label for="adminPassword" class="form-label form-label-academy text-white">Admin Password</label>
-            <input type="password" id="adminPassword" name="password" class="form-control-academy" placeholder="Enter admin password" autocomplete="off" required autofocus>
+            <input type="password" id="adminPassword" name="password" class="form-control-academy" placeholder="Enter admin password" autocomplete="current-password" required>
           </div>
           <button type="submit" id="adminLoginSubmit" class="btn-academy btn-gold w-100">
             <i class="bi bi-shield-lock-fill" aria-hidden="true"></i> LOGIN TO DASHBOARD
@@ -55,18 +62,10 @@
         </form>
       </div>
 
-      <!-- ADMIN DASHBOARD (Shown only after valid password) -->
+      <!-- ADMIN DASHBOARD (Shown only after valid Supabase Auth login) -->
       <div id="adminDashboardSection" class="d-none">
 
-        <!-- Data Source Info Banner (shown only on static hosts like GitHub Pages) -->
-        <div id="adminStaticNotice" class="forms-submission-panel mb-4 d-none" style="border-left: 4px solid #60A5FA;">
-          <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
-            <div class="small" style="color: rgba(244, 244, 242, 0.9);">
-              <i class="bi bi-info-circle-fill me-2" style="color: #60A5FA;" aria-hidden="true"></i>
-              <strong>Static Host Mode (GitHub Pages):</strong> GitHub Pages does not run PHP/MySQL, so entries below reflect submissions saved in this browser. On XAMPP or a PHP/MySQL host, this dashboard automatically loads live database records.
-            </div>
-          </div>
-        </div>
+        <div id="adminDataError" class="alert alert-danger mb-4 d-none" role="alert"></div>
 
         <!-- FORM DOWNLOAD LEADS SECTION -->
         <div class="forms-submission-panel mb-4">
@@ -97,7 +96,7 @@
               </thead>
               <tbody id="leadsTableBody">
                 <tr>
-                  <td colspan="5" class="text-center py-4">No form downloads recorded yet.</td>
+                  <td colspan="5" class="text-center py-4">Loading form download leads...</td>
                 </tr>
               </tbody>
             </table>
@@ -135,7 +134,7 @@
               </thead>
               <tbody id="registrationsTableBody">
                 <tr>
-                  <td colspan="7" class="text-center py-4">No sporting interest registrations recorded yet.</td>
+                  <td colspan="7" class="text-center py-4">Loading sporting interest registrations...</td>
                 </tr>
               </tbody>
             </table>
@@ -147,6 +146,8 @@
     </div>
   </main>
 
-  <script src="assets/js/admin-dashboard.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/admin-dashboard.js?v=2"></script>
 </body>
 </html>

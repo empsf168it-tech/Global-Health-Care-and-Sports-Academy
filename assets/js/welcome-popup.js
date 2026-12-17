@@ -311,60 +311,26 @@
         submittedAt: new Date().toISOString()
       };
 
-      var postData = new URLSearchParams();
-      postData.append('fullName', payload.fullName);
-      postData.append('age', payload.age);
-      postData.append('mobile', payload.mobile);
-      postData.append('email', payload.email);
-      postData.append('sportCategory', payload.sportCategory);
-
       isSubmitting = true;
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.innerHTML = 'SAVING... <i class="bi bi-hourglass-split" aria-hidden="true"></i>';
       }
 
-      function saveToStaticFallbackStorage() {
-        try {
-          var key = 'ghcsa_static_sport_registrations';
-          var raw = window.localStorage.getItem(key);
-          var list = raw ? JSON.parse(raw) : [];
-          if (!Array.isArray(list)) list = [];
-          list.unshift({
-            id: list.length + 1,
-            full_name: payload.fullName,
-            age: payload.age,
-            phone: payload.mobile,
-            email: payload.email,
-            sport_category: payload.sportCategory,
-            submitted_at: payload.submittedAt
-          });
-          window.localStorage.setItem(key, JSON.stringify(list));
-        } catch (e) {
-          // Ignore storage quota or private-mode errors
-        }
-      }
-
-      function showConfirmationPanel(savedToServer) {
-        if (!savedToServer) {
-          saveToStaticFallbackStorage();
-        }
+      function showConfirmationPanel() {
         // Dispatch custom event for analytics or future hooks
         document.dispatchEvent(
           new CustomEvent('ghcsa:welcomeEnquirySubmitted', {
-            detail: Object.assign({ savedToServer: savedToServer }, payload)
+            detail: Object.assign({ savedToServer: true }, payload)
           })
         );
 
         if (successTitleEl) {
-          successTitleEl.textContent = savedToServer
-            ? 'Registration Saved Successfully'
-            : 'Details Validated (Static Preview)';
+          successTitleEl.textContent = 'Registration Saved Successfully';
         }
         if (successTextEl) {
-          successTextEl.innerHTML = savedToServer
-            ? 'Thank you for registering your sporting interest! Your details have been successfully saved to our academy database, and our team will reach out to you soon. You can also copy your summary below.'
-            : 'Your sporting interest details are validated below. Because this static host does not run PHP/MySQL, your submission was not saved to a database—please copy your details below and share them via <strong>globalhcsa@gmail.com</strong> or call <strong>98410 25254</strong>.';
+          successTextEl.innerHTML =
+            'Thank you for registering your sporting interest! Your details have been successfully saved to our academy database, and our team will reach out to you soon. You can also copy your summary below.';
         }
 
         if (summaryContainer) {
@@ -422,54 +388,58 @@
         }
       }
 
-      fetch('submit_sport_interest.php', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
-        },
-        body: postData.toString()
-      })
-        .then(function (response) {
-          var contentType = (response.headers.get('content-type') || '').toLowerCase();
-          return response.text().then(function (rawText) {
-            var trimmed = (rawText || '').trim();
-            var parsed = null;
-            if (trimmed && (contentType.indexOf('application/json') !== -1 || trimmed.charAt(0) === '{')) {
-              try {
-                parsed = JSON.parse(trimmed);
-              } catch (e) {
-                parsed = null;
-              }
-            }
-            return {
-              ok: response.ok,
-              status: response.status,
-              data: parsed
-            };
-          });
+      var supabaseClient =
+        typeof window.getGhcsaSupabase === 'function' ? window.getGhcsaSupabase() : null;
+
+      if (!supabaseClient) {
+        isSubmitting = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = defaultSubmitHtml;
+        }
+        if (submitErrorEl) {
+          submitErrorEl.textContent =
+            'Database client is loading. Please check your internet connection and try again.';
+          submitErrorEl.classList.add('is-visible');
+        }
+        return;
+      }
+
+      var baseRecord = {
+        full_name: payload.fullName,
+        phone: payload.mobile,
+        email: payload.email,
+        sport_category: payload.sportCategory
+      };
+
+      var recordWithAge = Object.assign({}, baseRecord);
+      if (payload.age !== '') {
+        recordWithAge.age = parseInt(payload.age, 10);
+      }
+
+      supabaseClient
+        .from('sport_interest_registrations')
+        .insert([recordWithAge])
+        .then(function (res) {
+          // If the optional `age` column hasn't been added to Supabase yet, retry cleanly without `age`
+          if (
+            res.error &&
+            recordWithAge.age !== undefined &&
+            /age/i.test(res.error.message || '')
+          ) {
+            return supabaseClient.from('sport_interest_registrations').insert([baseRecord]);
+          }
+          return res;
         })
-        .then(function (result) {
-          // Non-JSON response (e.g. GitHub Pages 405 HTML page or raw PHP source when PHP is unavailable)
-          if (!result.data) {
-            showConfirmationPanel(false);
-            return;
+        .then(function (res) {
+          if (res.error) {
+            throw new Error(
+              res.error.message || 'Unable to save your registration right now. Please try again.'
+            );
           }
-
-          if (!result.ok || result.data.status !== 'success') {
-            var errMsg =
-              result.data.message ||
-              'Unable to save your registration right now. Please try again.';
-            throw new Error(errMsg);
-          }
-
-          showConfirmationPanel(true);
+          showConfirmationPanel();
         })
         .catch(function (error) {
-          // Network/offline error where PHP endpoint cannot be reached
-          if (error && error.name === 'TypeError') {
-            showConfirmationPanel(false);
-            return;
-          }
           if (submitErrorEl) {
             submitErrorEl.textContent =
               error && error.message

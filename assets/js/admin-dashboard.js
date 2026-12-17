@@ -1,23 +1,21 @@
 /**
  * GLOBAL HEALTH CARE & SPORTS ACADEMY
- * Admin Dashboard Controller (Works on both PHP/MySQL XAMPP and Static GitHub Pages)
+ * Supabase-Powered Admin Dashboard Controller (GitHub Pages + Cross-Device)
  */
 (function () {
   'use strict';
-
-  var ADMIN_PASS = 'ghcsa2026';
-  var STORAGE_LEADS_KEY = 'ghcsa_static_form_leads';
-  var STORAGE_REG_KEY = 'ghcsa_static_sport_registrations';
 
   document.addEventListener('DOMContentLoaded', function () {
     var loginSection = document.getElementById('adminLoginSection');
     var dashboardSection = document.getElementById('adminDashboardSection');
     var loginForm = document.getElementById('adminLoginForm');
+    var emailInput = document.getElementById('adminEmail');
     var passwordInput = document.getElementById('adminPassword');
     var loginError = document.getElementById('adminLoginError');
+    var dataError = document.getElementById('adminDataError');
     var loginSubmit = document.getElementById('adminLoginSubmit');
     var logoutBtn = document.getElementById('adminLogoutBtn');
-    var staticNotice = document.getElementById('adminStaticNotice');
+    var refreshBtn = document.getElementById('adminRefreshBtn');
 
     var totalLeadsEl = document.getElementById('totalLeadsCount');
     var totalRegEl = document.getElementById('totalRegistrationsCount');
@@ -48,16 +46,6 @@
         minute: '2-digit',
         hour12: true
       });
-    }
-
-    function readLocalList(key) {
-      try {
-        var raw = window.localStorage.getItem(key);
-        var parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
     }
 
     function renderLeads(leads) {
@@ -120,32 +108,6 @@
         .join('');
     }
 
-    function showDashboard(leads, registrations, isStaticMode) {
-      renderLeads(leads);
-      renderRegistrations(registrations);
-
-      if (staticNotice) {
-        staticNotice.classList.toggle('d-none', !isStaticMode);
-      }
-      if (loginSection) loginSection.classList.add('d-none');
-      if (dashboardSection) dashboardSection.classList.remove('d-none');
-      if (logoutBtn) logoutBtn.classList.remove('d-none');
-    }
-
-    function showLogin() {
-      if (dashboardSection) dashboardSection.classList.add('d-none');
-      if (loginSection) loginSection.classList.remove('d-none');
-      if (logoutBtn) logoutBtn.classList.add('d-none');
-      if (loginError) {
-        loginError.textContent = '';
-        loginError.classList.add('d-none');
-      }
-      if (passwordInput) {
-        passwordInput.value = '';
-        passwordInput.focus();
-      }
-    }
-
     function showLoginError(msg) {
       if (loginError) {
         loginError.textContent = msg;
@@ -153,88 +115,151 @@
       }
     }
 
+    function showDataError(msg) {
+      if (dataError) {
+        dataError.textContent = msg;
+        dataError.classList.remove('d-none');
+      }
+    }
+
+    function hideDataError() {
+      if (dataError) {
+        dataError.textContent = '';
+        dataError.classList.add('d-none');
+      }
+    }
+
+    function loadDashboardData(supabaseClient) {
+      hideDataError();
+      if (refreshBtn) refreshBtn.disabled = true;
+
+      return Promise.all([
+        supabaseClient
+          .from('membership_applications')
+          .select('*')
+          .order('id', { ascending: false }),
+        supabaseClient
+          .from('sport_interest_registrations')
+          .select('*')
+          .order('id', { ascending: false })
+      ])
+        .then(function (results) {
+          var leadsRes = results[0];
+          var regRes = results[1];
+
+          var errors = [];
+          if (leadsRes.error) errors.push('Form Download Leads: ' + leadsRes.error.message);
+          if (regRes.error) errors.push('Sporting Interest Registrations: ' + regRes.error.message);
+
+          if (errors.length) {
+            showDataError(errors.join(' | '));
+          }
+
+          renderLeads(leadsRes.data || []);
+          renderRegistrations(regRes.data || []);
+        })
+        .catch(function (err) {
+          showDataError(
+            (err && err.message) || 'Failed to load dashboard data from Supabase.'
+          );
+        })
+        .finally(function () {
+          if (refreshBtn) refreshBtn.disabled = false;
+        });
+    }
+
+    function showLogin() {
+      var supabaseClient =
+        typeof window.getGhcsaSupabase === 'function' ? window.getGhcsaSupabase() : null;
+      if (supabaseClient && supabaseClient.auth) {
+        supabaseClient.auth.signOut().catch(function () {});
+      }
+
+      if (dashboardSection) dashboardSection.classList.add('d-none');
+      if (loginSection) loginSection.classList.remove('d-none');
+      if (logoutBtn) logoutBtn.classList.add('d-none');
+      if (refreshBtn) refreshBtn.classList.add('d-none');
+      hideDataError();
+
+      if (leadsBody) {
+        leadsBody.innerHTML = '<tr><td colspan="5" class="text-center py-4">Signed out.</td></tr>';
+      }
+      if (regBody) {
+        regBody.innerHTML = '<tr><td colspan="7" class="text-center py-4">Signed out.</td></tr>';
+      }
+      if (loginError) {
+        loginError.textContent = '';
+        loginError.classList.add('d-none');
+      }
+      if (passwordInput) {
+        passwordInput.value = '';
+      }
+      if (emailInput) {
+        emailInput.focus();
+      }
+    }
+
     if (logoutBtn) {
       logoutBtn.addEventListener('click', showLogin);
+    }
+
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', function () {
+        var supabaseClient =
+          typeof window.getGhcsaSupabase === 'function' ? window.getGhcsaSupabase() : null;
+        if (supabaseClient) {
+          loadDashboardData(supabaseClient);
+        }
+      });
     }
 
     loginForm.addEventListener('submit', function (event) {
       event.preventDefault();
       if (loginError) loginError.classList.add('d-none');
 
-      var enteredPassword = passwordInput ? passwordInput.value : '';
-      if (!enteredPassword) {
-        showLoginError('Please enter the admin password.');
-        if (passwordInput) passwordInput.focus();
+      var email = emailInput ? emailInput.value.trim() : '';
+      var password = passwordInput ? passwordInput.value : '';
+
+      if (!email || !password) {
+        showLoginError('Please enter both admin email and password.');
+        if (!email && emailInput) emailInput.focus();
+        else if (passwordInput) passwordInput.focus();
+        return;
+      }
+
+      var supabaseClient =
+        typeof window.getGhcsaSupabase === 'function' ? window.getGhcsaSupabase() : null;
+
+      if (!supabaseClient) {
+        showLoginError('Supabase client failed to load. Please check your internet connection.');
         return;
       }
 
       var defaultBtnHtml = loginSubmit ? loginSubmit.innerHTML : '';
       if (loginSubmit) {
         loginSubmit.disabled = true;
-        loginSubmit.innerHTML = '<i class="bi bi-hourglass-split" aria-hidden="true"></i> VERIFYING...';
+        loginSubmit.innerHTML = '<i class="bi bi-hourglass-split" aria-hidden="true"></i> SIGNING IN...';
       }
 
-      var body = new URLSearchParams();
-      body.append('password', enteredPassword);
-
-      fetch('admin_api.php', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
-        },
-        body: body.toString()
-      })
-        .then(function (response) {
-          var contentType = (response.headers.get('content-type') || '').toLowerCase();
-          return response.text().then(function (rawText) {
-            var trimmed = (rawText || '').trim();
-            var parsed = null;
-            if (trimmed && (contentType.indexOf('application/json') !== -1 || trimmed.charAt(0) === '{')) {
-              try {
-                parsed = JSON.parse(trimmed);
-              } catch (e) {
-                parsed = null;
-              }
-            }
-            return { ok: response.ok, status: response.status, data: parsed };
-          });
-        })
-        .then(function (result) {
-          // Live PHP/MySQL server response
-          if (result.data) {
-            if (!result.ok || result.data.status !== 'success') {
-              showLoginError(result.data.message || 'Wrong password! Please try again.');
-              if (passwordInput) passwordInput.focus();
-              return;
-            }
-            showDashboard(result.data.leads, result.data.registrations, false);
-            return;
+      supabaseClient.auth
+        .signInWithPassword({ email: email, password: password })
+        .then(function (authRes) {
+          if (authRes.error || !authRes.data || !authRes.data.session) {
+            throw new Error(
+              (authRes.error && authRes.error.message) || 'Invalid admin email or password.'
+            );
           }
 
-          // Static host fallback (GitHub Pages where PHP does not run)
-          if (enteredPassword !== ADMIN_PASS) {
-            showLoginError('Wrong password! Please try again.');
-            if (passwordInput) passwordInput.focus();
-            return;
-          }
-          showDashboard(
-            readLocalList(STORAGE_LEADS_KEY),
-            readLocalList(STORAGE_REG_KEY),
-            true
-          );
+          if (loginSection) loginSection.classList.add('d-none');
+          if (dashboardSection) dashboardSection.classList.remove('d-none');
+          if (logoutBtn) logoutBtn.classList.remove('d-none');
+          if (refreshBtn) refreshBtn.classList.remove('d-none');
+
+          return loadDashboardData(supabaseClient);
         })
-        .catch(function () {
-          // Offline / static fallback
-          if (enteredPassword !== ADMIN_PASS) {
-            showLoginError('Wrong password! Please try again.');
-            if (passwordInput) passwordInput.focus();
-            return;
-          }
-          showDashboard(
-            readLocalList(STORAGE_LEADS_KEY),
-            readLocalList(STORAGE_REG_KEY),
-            true
-          );
+        .catch(function (err) {
+          showLoginError((err && err.message) || 'Invalid admin email or password.');
+          if (passwordInput) passwordInput.focus();
         })
         .finally(function () {
           if (loginSubmit) {

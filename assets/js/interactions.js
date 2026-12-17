@@ -676,55 +676,29 @@
         new CustomEvent('ghcsa:formLeadValidated', { detail: leadSubmissionPayload })
       );
 
-      // Trigger exact selected PDF download immediately
-      triggerPdfDownload(selectedPdf.url, selectedPdf.filename);
+      // Save lead details directly to Supabase (membership_applications)
+      var supabaseClient =
+        typeof window.getGhcsaSupabase === 'function' ? window.getGhcsaSupabase() : null;
 
-      if (fallbackDownloadLink) {
-        fallbackDownloadLink.setAttribute('href', selectedPdf.url);
-        fallbackDownloadLink.setAttribute('download', selectedPdf.filename);
-      }
-      if (fallbackOpenLink) {
-        fallbackOpenLink.setAttribute('href', selectedPdf.url);
-      }
-     // Send lead details to MySQL database via PHP
-      var postData = new URLSearchParams();
-      postData.append('fullName', leadSubmissionPayload.fullName);
-      postData.append('email', leadSubmissionPayload.email);
-      postData.append('phone', leadSubmissionPayload.phone);
-
-      function saveLeadToStaticFallback() {
-        try {
-          var key = 'ghcsa_static_form_leads';
-          var raw = window.localStorage.getItem(key);
-          var list = raw ? JSON.parse(raw) : [];
-          if (!Array.isArray(list)) list = [];
-          list.unshift({
-            id: list.length + 1,
-            full_name: leadSubmissionPayload.fullName,
-            email: leadSubmissionPayload.email,
-            phone: leadSubmissionPayload.phone,
-            submitted_at: leadSubmissionPayload.submittedAt
-          });
-          window.localStorage.setItem(key, JSON.stringify(list));
-        } catch (e) {
-          // Ignore storage errors
-        }
-      }
-
-      fetch('submit_membership.php', {
-        method: 'POST',
-        body: postData
-      })
-        .then(function (resp) {
-          return resp.text().then(function (txt) {
-            if (!resp.ok || txt.trim().toLowerCase() !== 'success') {
-              saveLeadToStaticFallback();
+      if (supabaseClient) {
+        supabaseClient
+          .from('membership_applications')
+          .insert([
+            {
+              full_name: leadSubmissionPayload.fullName,
+              email: leadSubmissionPayload.email,
+              phone: leadSubmissionPayload.phone
             }
+          ])
+          .then(function (res) {
+            if (res && res.error) {
+              console.error('Supabase membership_applications insert error:', res.error.message);
+            }
+          })
+          .catch(function (err) {
+            console.error('Supabase request failed:', err);
           });
-        })
-        .catch(function () {
-          saveLeadToStaticFallback();
-        });
+      }
 
       // Trigger exact selected PDF download immediately
       triggerPdfDownload(selectedPdf.url, selectedPdf.filename);
