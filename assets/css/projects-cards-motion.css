@@ -1,0 +1,236 @@
+/* ==========================================================================
+   GLOBAL HEALTH CARE & SPORTS ACADEMY
+   Premium Kinetic Card Animations â€” Documented Projects (#projects-roadmap)
+   Strictly scoped to #projects-roadmap .project-card (projects.html only)
+   ========================================================================== */
+
+#projects-roadmap .project-card {
+  --px: 50%;
+  --py: 20%;
+  overflow: hidden;
+  isolation: isolate;
+  transform-style: preserve-3d;
+  will-change: transform, box-shadow, border-color;
+  background:
+    radial-gradient(
+      340px circle at var(--px) var(--py),
+      rgba(37, 99, 235, 0.11),
+      rgba(30, 64, 175, 0.03) 42%,
+      transparent 72%
+    ),
+    linear-gradient(160deg, #FFFFFF 0%, #F7F7F5 100%);
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms ease,
+    background 320ms ease;
+}
+
+/* Keep card content crisp above ambient sheen layers */
+#projects-roadmap .project-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Luxury diagonal crimson-glass shimmer beam sweeping across card on hover */
+#projects-roadmap .project-card::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -75%;
+  width: 52%;
+  height: 145%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.55) 45%,
+    rgba(37, 99, 235, 0.14) 55%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-22deg) translateX(0);
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+#projects-roadmap .project-card:hover::before,
+#projects-roadmap .project-card.is-tilting::before {
+  opacity: 1;
+  animation: ghcsaProjectBeamSweep 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ghcsaProjectBeamSweep {
+  0% {
+    transform: skewX(-22deg) translateX(0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    transform: skewX(-22deg) translateX(430%);
+    opacity: 0;
+  }
+}
+
+/* Animated radiant crimson accent ribbon sweeping across the top edge */
+#projects-roadmap .project-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5px;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(90deg, #0F2557 0%, #1E40AF 40%, #3B82F6 72%, #1E40AF 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  box-shadow: 0 2px 14px rgba(30, 64, 175, 0.55);
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#projects-roadmap .project-card:hover::after,
+#projects-roadmap .project-card.is-tilting::after,
+#projects-roadmap .project-card:focus-within::after {
+  transform: scaleX(1);
+}
+
+/* Elevated hover depth & luminous crimson rim */
+#projects-roadmap .project-card:hover,
+#projects-roadmap .project-card:focus-within {
+  transform: translateY(-10px);
+  border-color: rgba(30, 64, 175, 0.48);
+  border-top-color: transparent;
+  box-shadow:
+    0 24px 48px rgba(11, 11, 16, 0.14),
+    0 10px 24px rgba(30, 64, 175, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Smooth fast tracking while mouse is actively tilting */
+#projects-roadmap .project-card.is-tilting {
+  transition:
+    transform 110ms linear,
+    box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease;
+}
+
+/* Kinetic Project Number (01 - 10) ignition */
+#projects-roadmap .project-card .project-index {
+  display: inline-block;
+  transform-origin: left center;
+  transition:
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 380ms ease;
+}
+
+#projects-roadmap .project-card:hover .project-index,
+#projects-roadmap .project-card.is-tilting .project-index {
+  background: linear-gradient(135deg, #1E40AF 0%, #60A5FA 58%, #0F2557 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  transform: translateX(3px) scale(1.12);
+  filter: drop-shadow(0 6px 12px rgba(30, 64, 175, 0.28));
+}
+
+/* Status Badge lift & subtle crimson halo */
+#projects-roadmap .project-card .status-badge {
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 340ms ease;
+}
+
+#projects-roadmap .project-card:hover .status-badge,
+#projects-roadmap .project-card.is-tilting .status-badge {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(30, 64, 175, 0.22);
+}
+
+/* Title & description micro-choreography */
+#projects-roadmap .project-card h3 {
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 280ms ease;
+}
+
+#projects-roadmap .project-card:hover h3,
+#projects-roadmap .project-card.is-tilting h3 {
+  transform: translateX(4px);
+  color: #132D6B;
+}
+
+#projects-roadmap .project-card p {
+  transition: color 280ms ease;
+}
+
+#projects-roadmap .project-card:hover p {
+  color: #1E293B;
+}
+
+/* Subtle bottom corner accent glow */
+#projects-roadmap .project-card .project-card-top::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 0;
+  width: 36px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1E40AF, rgba(30, 64, 175, 0));
+  opacity: 0;
+  transform: scaleX(0.4);
+  transform-origin: left center;
+  transition: opacity 320ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#projects-roadmap .project-card .project-card-top {
+  position: relative;
+}
+
+#projects-roadmap .project-card:hover .project-card-top::after,
+#projects-roadmap .project-card.is-tilting .project-card-top::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* Staggered scroll-in reveal enhancement */
+#projects-roadmap .project-card.ghcsa-card-reveal {
+  opacity: 0;
+  transform: translateY(28px) scale(0.97);
+}
+
+#projects-roadmap .project-card.ghcsa-card-reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Mobile / touch press feedback */
+@media (hover: none) {
+  #projects-roadmap .project-card:active {
+    transform: translateY(-4px) scale(0.99);
+    border-color: rgba(30, 64, 175, 0.5);
+    box-shadow: 0 16px 32px rgba(30, 64, 175, 0.16);
+  }
+  #projects-roadmap .project-card:active::after {
+    transform: scaleX(1);
+  }
+}
+
+/* Respect Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  #projects-roadmap .project-card,
+  #projects-roadmap .project-card::before,
+  #projects-roadmap .project-card::after,
+  #projects-roadmap .project-card .project-index,
+  #projects-roadmap .project-card .status-badge,
+  #projects-roadmap .project-card h3,
+  #projects-roadmap .project-card .project-card-top::after {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Global Health Care &amp; Sports Academy Emblem">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E7C97B"/>
+      <stop offset="50%" stop-color="#D6AD55"/>
+      <stop offset="100%" stop-color="#B18732"/>
+    </linearGradient>
+    <linearGradient id="navyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0E2B47"/>
+      <stop offset="100%" stop-color="#081B2D"/>
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0FA376"/>
+      <stop offset="100%" stop-color="#087F5B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Institutional Shield -->
+  <path d="M60 6 L104 22 V58 C104 86 84 105 60 114 C36 105 16 86 16 58 V22 Z" fill="url(#navyGrad)" stroke="url(#goldGrad)" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- Inner Fine Gold Rim -->
+  <path d="M60 12.5 L98 26.5 V57.5 C98 81.5 80.5 98.5 60 106.8 C39.5 98.5 22 81.5 22 57.5 V26.5 Z" fill="none" stroke="url(#goldGrad)" stroke-width="1" stroke-opacity="0.55"/>
+
+  <!-- Stylized Global Meridian Arcs -->
+  <circle cx="60" cy="54" r="24" fill="none" stroke="url(#goldGrad)" stroke-width="1.4" stroke-opacity="0.7"/>
+  <ellipse cx="60" cy="54" rx="12" ry="24" fill="none" stroke="url(#goldGrad)" stroke-width="1.2" stroke-opacity="0.55"/>
+  <path d="M36.5 54 H83.5" stroke="url(#goldGrad)" stroke-width="1.2" stroke-opacity="0.5"/>
+  <path d="M40 42 Q60 48 80 42" fill="none" stroke="url(#goldGrad)" stroke-width="1.1" stroke-opacity="0.45"/>
+  <path d="M40 66 Q60 60 80 66" fill="none" stroke="url(#goldGrad)" stroke-width="1.1" stroke-opacity="0.45"/>
+
+  <!-- Athletic Emerald Dynamic Ribbon / Wellness Arc -->
+  <path d="M29 66 C41 82 79 82 91 66 C78 75 42 75 29 66 Z" fill="url(#emeraldGrad)"/>
+  <path d="M34 73 C46 89 74 89 86 73 C74 83 46 83 34 73 Z" fill="url(#emeraldGrad)" opacity="0.85"/>
+
+  <!-- Rising Golden Torch / Athletic Crest -->
+  <path d="M60 22 L66 37 L60 33 L54 37 Z" fill="url(#goldGrad)"/>
+  <path d="M60 35 L64 62 H56 Z" fill="url(#goldGrad)"/>
+  <circle cx="60" cy="18" r="2.6" fill="#E7C97B"/>
+
+  <!-- Laurel Accent Dots -->
+  <circle cx="33" cy="36" r="2" fill="url(#goldGrad)" opacity="0.85"/>
+  <circle cx="87" cy="36" r="2" fill="url(#goldGrad)" opacity="0.85"/>
+  <path d="M47 93 H73" stroke="url(#goldGrad)" stroke-width="2" stroke-linecap="round"/>
+</svg>

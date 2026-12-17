@@ -1,0 +1,531 @@
+/* ==========================================================================
+   GLOBAL HEALTH CARE & SPORTS ACADEMY
+   Isolated Welcome / Registration Enquiry Popup (Homepage Only)
+   Uses unique .ghcsa-welcome-* prefix to avoid conflicts with existing CSS.
+   ========================================================================== */
+
+body.ghcsa-welcome-open {
+  overflow: hidden;
+}
+
+.ghcsa-welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1090;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.65rem, 2.5vw, 1.5rem);
+  background: rgba(6, 10, 18, 0.78);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  transition: opacity 320ms var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1)),
+              visibility 320ms var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.ghcsa-welcome-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.ghcsa-welcome-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  max-height: calc(100vh - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  display: flex;
+  flex-direction: column;
+  background-color: #FFFFFF;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 32px 80px rgba(4, 7, 14, 0.56), 0 0 0 1px rgba(30, 64, 175, 0.22);
+  overflow: hidden;
+  margin: auto;
+  opacity: 0;
+  transform: translateY(22px) scale(0.94);
+  transition: transform 380ms var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1)),
+              opacity 300ms var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.ghcsa-welcome-overlay.is-open .ghcsa-welcome-dialog {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Premium Dark Navy + Crimson Top Header */
+.ghcsa-welcome-header {
+  position: relative;
+  flex-shrink: 0;
+  padding: 1.4rem 3.4rem 1.25rem 1.65rem;
+  background:
+    radial-gradient(circle at 90% 15%, rgba(37, 99, 235, 0.28), transparent 52%),
+    radial-gradient(circle at 12% 90%, rgba(30, 64, 175, 0.16), transparent 48%),
+    linear-gradient(135deg, #070B14 0%, #0E172A 56%, #161822 100%);
+  border-top: 4px solid var(--color-gold, #1E40AF);
+  border-bottom: 1px solid rgba(37, 99, 235, 0.32);
+  color: #FFFFFF;
+}
+
+.ghcsa-welcome-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.ghcsa-welcome-logo {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.ghcsa-welcome-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.26rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(30, 64, 175, 0.22);
+  border: 1px solid rgba(96, 165, 250, 0.48);
+  font-family: var(--font-heading, 'Oswald', sans-serif);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #93C5FD;
+  line-height: 1.2;
+}
+
+.ghcsa-welcome-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #60A5FA;
+  box-shadow: 0 0 8px rgba(96, 165, 250, 0.85);
+  flex-shrink: 0;
+}
+
+.ghcsa-welcome-title {
+  font-family: var(--font-heading, 'Oswald', sans-serif);
+  font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  margin: 0 0 0.35rem;
+}
+
+.ghcsa-welcome-subtitle {
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: rgba(244, 244, 242, 0.8);
+  margin: 0;
+}
+
+/* Clearly Visible Close (X) Button */
+.ghcsa-welcome-close {
+  position: absolute;
+  top: 1.05rem;
+  right: 1.05rem;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.10);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 200ms ease, border-color 200ms ease, transform 200ms ease, color 200ms ease;
+}
+
+.ghcsa-welcome-close:hover,
+.ghcsa-welcome-close:focus-visible {
+  background-color: var(--color-gold, #1E40AF);
+  border-color: #3B82F6;
+  color: #FFFFFF;
+  transform: rotate(90deg);
+}
+
+/* Scrollable Modal Form Body */
+.ghcsa-welcome-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 1.4rem 1.65rem 1.55rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  background-color: #FFFFFF;
+}
+
+.ghcsa-welcome-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+@media (min-width: 576px) {
+  .ghcsa-welcome-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ghcsa-welcome-grid-name-age {
+    grid-template-columns: minmax(0, 1fr) 142px;
+  }
+}
+
+.ghcsa-welcome-field {
+  min-width: 0;
+  margin-bottom: 0.9rem;
+}
+
+.ghcsa-welcome-grid .ghcsa-welcome-field {
+  margin-bottom: 0;
+}
+
+.ghcsa-welcome-grid-wrap {
+  margin-bottom: 0.9rem;
+}
+
+.ghcsa-welcome-label {
+  display: block;
+  font-family: var(--font-heading, 'Oswald', sans-serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: #0E172A;
+  margin-bottom: 0.36rem;
+}
+
+.ghcsa-welcome-req {
+  color: var(--color-gold, #1E40AF);
+}
+
+.ghcsa-welcome-input-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.ghcsa-welcome-input-icon {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-gold, #1E40AF);
+  font-size: 0.95rem;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ghcsa-welcome-input {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.72rem 0.9rem 0.72rem 2.55rem;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.92rem;
+  color: #0E0E10;
+  background-color: #F8F9FB;
+  border: 1.5px solid rgba(14, 23, 42, 0.18);
+  border-radius: var(--radius-sm, 8px);
+  transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+}
+
+.ghcsa-welcome-input::placeholder {
+  color: #71717A;
+}
+
+.ghcsa-welcome-input:focus {
+  outline: none;
+  background-color: #FFFFFF;
+  border-color: var(--color-gold, #1E40AF);
+  box-shadow: 0 0 0 3.5px rgba(30, 64, 175, 0.13);
+}
+
+.ghcsa-welcome-input.is-invalid {
+  border-color: #C0392B;
+  background-color: #FFF8F8;
+}
+
+.ghcsa-welcome-input.is-valid {
+  border-color: #0E7A57;
+  background-color: #FFFFFF;
+}
+
+.ghcsa-welcome-error {
+  display: none;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.77rem;
+  font-weight: 500;
+  color: #B42318;
+  margin-top: 0.3rem;
+  line-height: 1.35;
+}
+
+.ghcsa-welcome-error.is-visible {
+  display: block;
+}
+
+/* Free-Text Sport Category Quick Suggestions */
+.ghcsa-welcome-hint {
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.74rem;
+  color: #64748B;
+  margin: 0.35rem 0 0.45rem;
+  line-height: 1.35;
+}
+
+.ghcsa-welcome-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ghcsa-welcome-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(14, 23, 42, 0.16);
+  background-color: #F4F5F7;
+  color: #1E293B;
+  font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.73rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.ghcsa-welcome-chip:hover {
+  border-color: rgba(30, 64, 175, 0.5);
+  background-color: rgba(30, 64, 175, 0.08);
+  color: #132D6B;
+  transform: translateY(-1px);
+}
+
+.ghcsa-welcome-chip.is-selected {
+  border-color: var(--color-gold, #1E40AF);
+  background-color: var(--color-gold, #1E40AF);
+  color: #FFFFFF;
+}
+
+/* Submit Button */
+.ghcsa-welcome-submit {
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.85rem 1.25rem;
+  font-size: 0.88rem;
+  letter-spacing: 0.06em;
+}
+
+.ghcsa-welcome-footer-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  font-size: 0.74rem;
+  color: #64748B;
+  text-align: center;
+}
+
+.ghcsa-welcome-footer-note i {
+  color: var(--color-gold, #1E40AF);
+}
+
+/* Success Confirmation View */
+.ghcsa-welcome-success {
+  display: none;
+  text-align: left;
+}
+
+.ghcsa-welcome-success.is-visible {
+  display: block;
+}
+
+.ghcsa-welcome-success-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(14, 23, 42, 0.04), rgba(30, 64, 175, 0.06));
+  border: 1.5px solid rgba(30, 64, 175, 0.28);
+  margin-bottom: 1rem;
+}
+
+.ghcsa-welcome-success-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--grad-gold-radiant, linear-gradient(135deg, #3B82F6 0%, #1D4ED8 48%, #172E6E 100%));
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+  box-shadow: 0 8px 20px rgba(30, 64, 175, 0.3);
+}
+
+.ghcsa-welcome-success-title {
+  font-family: var(--font-heading, 'Oswald', sans-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  color: #0E172A;
+  margin: 0 0 0.25rem;
+}
+
+.ghcsa-welcome-success-text {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: #475569;
+  margin: 0;
+}
+
+.ghcsa-welcome-summary {
+  background-color: #F8F9FB;
+  border: 1px solid rgba(14, 23, 42, 0.12);
+  border-left: 3.5px solid var(--color-gold, #1E40AF);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.84rem;
+  color: #1E293B;
+}
+
+.ghcsa-welcome-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid rgba(14, 23, 42, 0.07);
+}
+
+.ghcsa-welcome-summary-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.ghcsa-welcome-summary-label {
+  font-weight: 600;
+  color: #475569;
+}
+
+.ghcsa-welcome-summary-value {
+  font-weight: 600;
+  color: #0E172A;
+  word-break: break-word;
+}
+
+.ghcsa-welcome-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.ghcsa-welcome-success-actions > * {
+  flex: 1 1 150px;
+}
+
+/* Mobile Refinements (320px - 575px) */
+@media (max-width: 575.98px) {
+  .ghcsa-welcome-overlay {
+    padding: 0.65rem;
+  }
+
+  .ghcsa-welcome-dialog {
+    border-radius: 15px;
+    max-height: calc(100vh - 1.3rem);
+    max-height: calc(100dvh - 1.3rem);
+  }
+
+  .ghcsa-welcome-header {
+    padding: 1.15rem 3.1rem 1rem 1.15rem;
+  }
+
+  .ghcsa-welcome-logo {
+    width: 30px;
+    height: 30px;
+  }
+
+  .ghcsa-welcome-title {
+    font-size: 1.22rem;
+  }
+
+  .ghcsa-welcome-subtitle {
+    font-size: 0.8rem;
+  }
+
+  .ghcsa-welcome-close {
+    top: 0.85rem;
+    right: 0.85rem;
+    width: 34px;
+    height: 34px;
+    font-size: 0.92rem;
+  }
+
+  .ghcsa-welcome-body {
+    padding: 1.1rem 1.15rem 1.2rem;
+  }
+
+  .ghcsa-welcome-input {
+    font-size: 16px;
+    padding: 0.68rem 0.85rem 0.68rem 2.4rem;
+  }
+
+  .ghcsa-welcome-input-icon {
+    left: 0.82rem;
+  }
+
+  .ghcsa-welcome-chip {
+    font-size: 0.71rem;
+    padding: 0.22rem 0.56rem;
+  }
+}
+
+/* Extra-small mobile safety (320px) */
+@media (max-width: 359.98px) {
+  .ghcsa-welcome-header {
+    padding: 1rem 2.85rem 0.9rem 1rem;
+  }
+
+  .ghcsa-welcome-body {
+    padding: 0.95rem 1rem 1.05rem;
+  }
+
+  .ghcsa-welcome-badge {
+    font-size: 0.62rem;
+    letter-spacing: 0.09em;
+    padding: 0.22rem 0.58rem;
+  }
+
+  .ghcsa-welcome-title {
+    font-size: 1.12rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghcsa-welcome-overlay,
+  .ghcsa-welcome-dialog,
+  .ghcsa-welcome-close,
+  .ghcsa-welcome-chip {
+    transition: none !important;
+  }
+}
